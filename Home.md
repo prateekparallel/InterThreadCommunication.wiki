@@ -6,16 +6,16 @@ First two examples are in C and last one is in C++. In my first approach I am us
 
 To start the controlling process, we are releasing thread1 first. In the main thread (i.e. main function, every program has one main thread, in C/C++ this main thread is created automatically by operating system once the control pass to the main method/function by kernel) we are calling pthread_cond_signal(&cond1); Once this function called from main thread,  thread1 which was waiting on cond1 will be released and it will start executing further. Once it finishes  with its final task, it will call pthread_cond_signal(&cond3); now thread which was waiting on condition cond3 i.e. thread3 will be released and it will start to execute it’s final stage and will call pthread_cond_signal(&cond2); and it will release the thread which is waiting on condition cond2 i.e. in this case thread2. This is the way we can schedule and control execution of thread in multi-threaded environment.
 
-#include<pthread.h>
+    #include<pthread.h>
 
-pthread_cond_t cond1 = PTHREAD_COND_INITIALIZER;
-pthread_cond_t cond2 = PTHREAD_COND_INITIALIZER;
-pthread_cond_t cond3 = PTHREAD_COND_INITIALIZER;
-pthread_mutex_t lock1 = PTHREAD_MUTEX_INITIALIZER;
-pthread_mutex_t lock2 = PTHREAD_MUTEX_INITIALIZER;
-pthread_mutex_t lock3 = PTHREAD_MUTEX_INITIALIZER;
+    pthread_cond_t cond1 = PTHREAD_COND_INITIALIZER;
+    pthread_cond_t cond2 = PTHREAD_COND_INITIALIZER;
+    pthread_cond_t cond3 = PTHREAD_COND_INITIALIZER;
+    pthread_mutex_t lock1 = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_t lock2 = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_t lock3 = PTHREAD_MUTEX_INITIALIZER;
 
-int TRUE = 1;
+    int TRUE = 1;
 
 void print(char *p)
 {
