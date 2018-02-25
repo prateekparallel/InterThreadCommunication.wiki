@@ -97,194 +97,194 @@ To start the controlling process, we are releasing thread1 first. In the main th
 
 In my second approach I am using global variable as controller to control threads. Please see the below example carefully how it has been scheduled/controlled based on a global variable. But best approach is the first example, the below is just for understanding. Here I don’t need to explain the logic. Just check the  “if condition“ inside while loop, you will understand it very easily.
 
-#include<pthread.h>
+	#include<pthread.h>
 
-int controller = 0;
+	int controller = 0;
 
-void print(char *p)
-{
-  printf("%s",p);
-}
+	void print(char *p)
+	{
+	  printf("%s",p);
+	}
 
-void * threadMethod1(void *arg)
-{
-  while(1)
-  {
-    if(controller == 3)
-      break;
-  }
-  print("I am thread 1st\n");
-  controller = 1;
-  pthread_exit(NULL);
-}
+	void * threadMethod1(void *arg)
+	{
+	  while(1)
+	  {
+		if(controller == 3)
+		  break;
+	  }
+	  print("I am thread 1st\n");
+	  controller = 1;
+	  pthread_exit(NULL);
+	}
 
-void * threadMethod2(void *arg)
-{
-  while(1)
-  {
-    if(controller == 1)
-      break;
-  }
-  print("I am thread 2nd\n");
-  controller = 2;
-  pthread_exit(NULL);
-}
+	void * threadMethod2(void *arg)
+	{
+	  while(1)
+	  {
+		if(controller == 1)
+		  break;
+	  }
+	  print("I am thread 2nd\n");
+	  controller = 2;
+	  pthread_exit(NULL);
+	}
 
-void * threadMethod3(void *arg)
-{
-  while(1)
-  {
-    if(controller == 0)
-      break;
-  }
-  print("I am thread 3rd\n");
-  controller = 3;
-  pthread_exit(NULL);
-}
+	void * threadMethod3(void *arg)
+	{
+	  while(1)
+	  {
+		if(controller == 0)
+		  break;
+	  }
+	  print("I am thread 3rd\n");
+	  controller = 3;
+	  pthread_exit(NULL);
+	}
 
-int main(void)
-{
-  pthread_t tid1, tid2, tid3;
-  int i = 0;
+	int main(void)
+	{
+	  pthread_t tid1, tid2, tid3;
+	  int i = 0;
 
-  printf("Before creating the threads\n");
-  if( pthread_create(&tid1, NULL, threadMethod1, NULL) != 0 )
-        printf("Failed to create thread1\n");
-  if( pthread_create(&tid2, NULL, threadMethod2, NULL) != 0 )
-        printf("Failed to create thread2\n");
-   sleep(3);
-  if( pthread_create(&tid3, NULL, threadMethod3, NULL) != 0 )
-        printf("Failed to create thread3\n");
- /*
-  pthread_join(tid1,NULL);
-  pthread_join(tid2,NULL);
-  pthread_join(tid3,NULL);*/
-  sleep(10);
- exit(0);
-}
+	  printf("Before creating the threads\n");
+	  if( pthread_create(&tid1, NULL, threadMethod1, NULL) != 0 )
+			printf("Failed to create thread1\n");
+	  if( pthread_create(&tid2, NULL, threadMethod2, NULL) != 0 )
+			printf("Failed to create thread2\n");
+	   sleep(3);
+	  if( pthread_create(&tid3, NULL, threadMethod3, NULL) != 0 )
+			printf("Failed to create thread3\n");
+	 /*
+	  pthread_join(tid1,NULL);
+	  pthread_join(tid2,NULL);
+	  pthread_join(tid3,NULL);*/
+	  sleep(10);
+	 exit(0);
+	}
 
 
 Now my third example is in C++. Here I am using the same approach as I have applied in first C example. If you directly come to this example please read my very first example in C to understand the approach. In the below example I have developed the code in Visual Studio 2013 and I am not distributing the codes into separate header and cpp files. Also declared and defined all the method inline as this is simply an example only. Also you might thing that why I am declaring 3 classes while class structure is same. Don’t be confused, for example only I am using same class definition. Look at the commented line for business logic. Here every class will have different business function and logic. This example is for 3 different threads with 3 different classes; just assume that all the classes are different with different functionality and business logic. 
 
-#include "stdafx.h"//remove this header file if you are compiling with different compiler
-#include <thread>
-#include <mutex>
-#include <condition_variable>
-#include <iostream>
-#include "windows.h"//remove this header file if you are compiling with different compiler
+    	#include "stdafx.h"//remove this header file if you are compiling with different compiler
+	#include <thread>
+	#include <mutex>
+	#include <condition_variable>
+	#include <iostream>
+	#include "windows.h"//remove this header file if you are compiling with different compiler
 
-std::condition_variable _tcond1;
-std::condition_variable _tcond2;
-std::condition_variable _tcond3;
+	std::condition_variable _tcond1;
+	std::condition_variable _tcond2;
+	std::condition_variable _tcond3;
 
-class SimpleThread1
-{
-private:
-	std::mutex  _lockprint;
-	bool isThreadAlive = true;
-	
-public:
-	SimpleThread1(){}
-	SimpleThread1(SimpleThread1 &st){};
-
-	void StartProcessing()
+	class SimpleThread1
 	{
-		std::unique_lock<std::mutex> locker(_lockprint);
-          	//Add your business logic(parallel execution codes)  here
-		_tcond1.wait(locker);
-		std::cout << "I am thread :1"<<std::endl;
-		_tcond3.notify_one();
-	}
-	void operator()()
-	{
-		while (isThreadAlive)
-		 StartProcessing();
-	}
+	private:
+		std::mutex  _lockprint;
+		bool isThreadAlive = true;
+		
+	public:
+		SimpleThread1(){}
+		SimpleThread1(SimpleThread1 &st){};
 
-	void stopeThread()
-	{
-		isThreadAlive = false;
-	}
-};
+		void StartProcessing()
+		{
+			std::unique_lock<std::mutex> locker(_lockprint);
+				//Add your business logic(parallel execution codes)  here
+			_tcond1.wait(locker);
+			std::cout << "I am thread :1"<<std::endl;
+			_tcond3.notify_one();
+		}
+		void operator()()
+		{
+			while (isThreadAlive)
+			 StartProcessing();
+		}
 
-class SimpleThread2
-{
-private:
-	std::mutex  _lockprint;
-	bool isThreadAlive = true;
-	
-public:
-	SimpleThread2(){}
-	SimpleThread2(SimpleThread2 &st) {};
+		void stopeThread()
+		{
+			isThreadAlive = false;
+		}
+	};
 
-	void StartProcessing()
+	class SimpleThread2
 	{
-		std::unique_lock<std::mutex> locker(_lockprint);
-              //Add your business logic(parallel execution codes)  here
-		_tcond2.wait(locker);
-		std::cout << "I am thread :2"<< std::endl;
+	private:
+		std::mutex  _lockprint;
+		bool isThreadAlive = true;
+		
+	public:
+		SimpleThread2(){}
+		SimpleThread2(SimpleThread2 &st) {};
+
+		void StartProcessing()
+		{
+			std::unique_lock<std::mutex> locker(_lockprint);
+				  //Add your business logic(parallel execution codes)  here
+			_tcond2.wait(locker);
+			std::cout << "I am thread :2"<< std::endl;
+			_tcond1.notify_one();
+		}
+		void operator()()
+		{
+			while (isThreadAlive)
+				StartProcessing();
+		}
+
+		void stopeThread()
+		{
+			isThreadAlive = false;
+		}
+	};
+
+
+	class SimpleThread3
+	{
+	private:
+		std::mutex  _lockprint;
+		bool isThreadAlive = true;
+		
+	public:
+		SimpleThread3(){}
+		SimpleThread3(SimpleThread3 &st) {};
+
+		void StartProcessing()
+		{
+			std::unique_lock<std::mutex> locker(_lockprint);
+			//Add your business logic(parallel execution codes)  here
+			_tcond3.wait(locker);
+			std::cout << "I am thread :3"<< std::endl;
+			_tcond2.notify_one();
+		}
+		void operator()()
+		{
+			while (isThreadAlive)
+				StartProcessing();
+		}
+
+		void stopeThread()
+		{
+			isThreadAlive = false;
+		}
+	};
+
+	int main()
+	{
+		SimpleThread1 st1;
+		SimpleThread2 st2;
+		SimpleThread3 st3;
+		std::thread t1(st1);
+		std::thread t2(st2);
+		std::thread t3(st3);
 		_tcond1.notify_one();
+		t1.detach();
+		t2.detach();
+		t3.detach();
+		Sleep(1000);//replace it with sleep(10) for linux/unix
+		st1.stopeThread();
+		st2.stopeThread();
+		st3.stopeThread();
+		return 0;
 	}
-	void operator()()
-	{
-		while (isThreadAlive)
-			StartProcessing();
-	}
-
-	void stopeThread()
-	{
-		isThreadAlive = false;
-	}
-};
-
-
-class SimpleThread3
-{
-private:
-	std::mutex  _lockprint;
-	bool isThreadAlive = true;
-	
-public:
-	SimpleThread3(){}
-	SimpleThread3(SimpleThread3 &st) {};
-
-	void StartProcessing()
-	{
-		std::unique_lock<std::mutex> locker(_lockprint);
-		//Add your business logic(parallel execution codes)  here
-		_tcond3.wait(locker);
-		std::cout << "I am thread :3"<< std::endl;
-		_tcond2.notify_one();
-	}
-	void operator()()
-	{
-		while (isThreadAlive)
-			StartProcessing();
-	}
-
-	void stopeThread()
-	{
-		isThreadAlive = false;
-	}
-};
-
-int main()
-{
-	SimpleThread1 st1;
-	SimpleThread2 st2;
-	SimpleThread3 st3;
-	std::thread t1(st1);
-	std::thread t2(st2);
-	std::thread t3(st3);
-	_tcond1.notify_one();
-	t1.detach();
-	t2.detach();
-	t3.detach();
-	Sleep(1000);//replace it with sleep(10) for linux/unix
-	st1.stopeThread();
-	st2.stopeThread();
-	st3.stopeThread();
-	return 0;
-}
 
 
